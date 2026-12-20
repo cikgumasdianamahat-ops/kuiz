@@ -275,7 +275,7 @@ else{
   const TS=firebase.database.ServerValue.TIMESTAMP;
   const panel=$('panel');
   let room=null,qs=[],qi=-1,players={},stats={},st=null,ansRef=null,answers={},timer=null;
-  let cfg=Object.assign({title:'Kuiz Penerangan Konsep',qs:SAMPLE,dur:5,read:5,steps:1},ls.get('pb_cfg2',{}));
+  let cfg=Object.assign({title:'Kuiz Penerangan Konsep',qs:SAMPLE,dur:15,read:5,steps:1},ls.get('pb_cfg2',{}));
   $('htitle').textContent=cfg.title;document.title=cfg.title;
 
   const TR=[[500,560],[380,520],[560,470],[420,410],[540,350],[450,290],[530,230],[470,170],[520,115],[505,84]];
@@ -295,7 +295,7 @@ else{
       <div><label for="qs">Soalan — satu baris: <code>Soalan | Jawapan betul | Salah 1 | Salah 2 | Salah 3</code></label><textarea id="qs">${esc(cfg.qs)}</textarea>
       <button class="ghost" id="bRe" style="margin-top:6px;min-height:40px;font-size:15px">Pulihkan soalan contoh</button></div>
       <div><label for="rd">Masa membaca soalan sebelum butang keluar: <span id="rdV">${cfg.read}</span> saat</label><input type="range" id="rd" min="0" max="15" value="${cfg.read}"></div>
-      <div><label for="du">Masa menjawab: <span id="duV">${cfg.dur}</span> saat</label><input type="range" id="du" min="1" max="20" value="${cfg.dur}"></div>
+      <div><label for="du">Masa menjawab: <span id="duV">${cfg.dur}</span> saat</label><input type="range" id="du" min="1" max="30" value="${cfg.dur}"></div>
       <button class="go" id="bStart">Buka bilik & papar QR</button>
       ${code?`<p class="muted" style="margin:0;font-size:14px">Kod bilik tetap: <b>${esc(code)}</b> (QR sama setiap kali). <button class="ghost" id="bNewCode" style="min-height:36px;padding:2px 12px;font-size:14px">Tukar kod</button></p>`:''}`;
     for(const[k,v]of[['rd','rdV'],['du','duV']])$(k).oninput=e=>$(v).textContent=e.target.value;
