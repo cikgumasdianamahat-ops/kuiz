@@ -289,7 +289,7 @@ else{
   const pcol=id=>okColor(players[id]?.c)?players[id].c:colorOf(id);
 
   function setup(err){
-    const code=ls.get('pb_room','');
+    const code=ls.get('pb_room',null)??'J6UD';
     panel.innerHTML=`<h2>Sediakan kuiz</h2>${err?`<div class="err">${esc(err)}</div>`:''}
       <div><label for="ti">Tajuk kuiz</label><input id="ti" maxlength="40" value="${esc(cfg.title)}"></div>
       <div><label for="qs">Soalan — satu baris: <code>Soalan | Jawapan betul | Salah 1 | Salah 2 | Salah 3</code></label><textarea id="qs">${esc(cfg.qs)}</textarea>
@@ -310,7 +310,7 @@ else{
     qs=parseQs(cfg.qs);
     if(!qs.length)return setup('Tiada soalan yang sah. Setiap baris perlukan soalan, jawapan betul dan sekurang-kurangnya satu jawapan salah.');
     const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-    room=ls.get('pb_room','');
+    room=ls.get('pb_room',null);if(room===null)room='J6UD';
     if(!/^[A-Z0-9]{4}$/.test(room)){room=[...Array(4)].map(()=>AL[Math.random()*AL.length|0]).join('');ls.set('pb_room',room)}
     try{await Promise.race([db.ref(`rooms/${room}`).set({state:{phase:'lobby',total:qs.length,steps:cfg.steps,title:cfg.title},created:TS}),new Promise((_,r)=>setTimeout(()=>r(0),8000))])}
     catch(e){return setup('Gagal menyambung ke database. Semak internet komputer ini.')}
