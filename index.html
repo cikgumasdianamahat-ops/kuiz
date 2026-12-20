@@ -37,7 +37,7 @@ main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);min-height
 @keyframes hop{40%{transform:translateY(-26px)}}
 .jump{animation:jump .55s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes jump{0%,100%{transform:translateY(0) scaleY(1)}10%{transform:translateY(0) scaleY(.85)}50%{transform:translateY(-38%) scaleY(1.05)}}
-#banner{position:absolute;right:3%;top:20%;transform:scale(0);transform-origin:right center;background:#fff;border-radius:18px;padding:6px 22px;font-weight:800;font-size:clamp(20px,2.6vw,34px);text-align:center;box-shadow:0 8px 30px #0003;transition:transform .35s cubic-bezier(.3,1.5,.5,1);white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;z-index:3}
+#banner{position:absolute;right:3%;top:20%;transform:scale(0);transform-origin:right center;background:#fff;border-radius:18px;padding:6px 22px;font-weight:800;font-size:clamp(20px,2.6vw,34px);text-align:center;box-shadow:0 8px 30px #0003;transition:transform .35s cubic-bezier(.3,1.5,.5,1);max-width:50%;line-height:1.1;z-index:3}
 #banner.show{transform:scale(1)}
 #banner small{display:block;font-size:.55em;color:var(--muted);font-weight:700}
 #count{position:absolute;left:12px;bottom:10px;background:#fff;border-radius:12px;padding:2px 12px;font-weight:800;font-size:18px}
@@ -226,7 +226,7 @@ if(ROOM){
   }
   function render(){
     clearInterval(tick);
-    const k=st.qi,top=`<div id="me">${heroSvg(col)}</div>`,prog=()=>st.steps?`<p class="muted" style="margin:0">Langkah anda: <b>${steps} / ${st.steps}</b></p>`:'';
+    const k=st.qi,top=`<div id="me">${heroSvg(col)}</div>`,prog=()=>steps?`<p class="muted" style="margin:0">Anda sudah <b>${steps}</b> kali sampai ke puncak</p>`:'';
     if(st.phase==='lobby'){
       P.innerHTML=`${top}<div class="card"><p class="res">Hai, ${esc(name)}!</p><p class="muted" style="margin:0">Anda sudah masuk. Pendaki anda di kaki bukit. Tunggu hos mulakan soalan.</p></div>`;
     }else if(st.phase==='read'){
@@ -246,20 +246,19 @@ if(ROOM){
       tick=setInterval(()=>{const left=lim-(performance.now()-shownAt);const el=$('pt');if(el)el.style.width=Math.max(0,left/lim*100)+'%';if(left<=0)render()},50);
     }else if(st.phase==='reveal'){
       const m=mine[k],ok=m&&m.a===st.ans,fast=ok&&m.ms<=st.dur*1000;
-      if(fast&&!m.counted){m.counted=1;steps=Math.min(st.steps,steps+1)}
-      const atTop=steps>=st.steps,isChamp=st.champ&&st.champ.p===pid;
+      if(fast&&!m.counted){m.counted=1;steps++}
+      const isFast=st.fast&&st.fast.p===pid;
       let msg,face='happy',sub='';
-      if(isChamp){msg='Anda JUARA!';face='win';sub='Pendaki anda sampai ke puncak dahulu!'}
-      else if(fast){msg=atTop?'Sampai ke puncak!':'Betul! Naik satu langkah';face=atTop?'win':'happy';sub=`Masa anda ${secs(m.ms)}`}
+      if(isFast){msg='Anda PALING PANTAS!';face='win';sub=`Pendaki anda terus ke puncak (${secs(m.ms)})`}
+      else if(fast){msg='Betul! Terus ke puncak!';face='win';sub=`Masa anda ${secs(m.ms)}`}
       else if(ok){msg='Betul, tapi lambat';sub=`${secs(m.ms)}. Perlu bawah ${st.dur} saat`}
       else if(!m){msg='Tak sempat jawab';face='sad';sub=`Jawapan: ${LET[st.ans]}. ${esc(st.ch[st.ans])}`}
       else{msg='Alamak, salah!';face='sad';sub=`Jawapan betul: ${LET[st.ans]}. ${esc(st.ch[st.ans])}`}
       P.innerHTML=`<div id="me">${heroSvg(col,face)}</div><div class="card"><p class="res">${msg}</p><p class="muted" style="margin:0">${sub}</p>${prog()}</div>`;
-      if(face==='win'){$('me').firstElementChild.classList.add('jump');if(!m||!m.cheered){if(m)m.cheered=1;applause(isChamp?4:2);confetti()}}
-      else if(fast)tone([523,659,784]);
+      if(face==='win'){$('me').firstElementChild.classList.add('jump');if(!m||!m.cheered){if(m)m.cheered=1;if(isFast){applause(3);confetti()}else tone([523,659,784,1047],.12)}}
     }else if(st.phase==='end'){
       const b=st.board||[],i=b.findIndex(r=>r.p===pid),r=b[i],isChamp=st.champ&&st.champ.p===pid;
-      P.innerHTML=`<div id="me">${heroSvg(col,isChamp?'win':'happy')}</div><div class="card"><p class="res">${isChamp?'Anda JUARA!':'Kuiz tamat!'}</p><p style="margin:0;font-size:20px">${r?`Tempat ke-<b>${i+1}</b>: ${r.s} langkah, ${r.k} jawapan betul.`:'Terima kasih kerana bermain!'}</p></div>`;
+      P.innerHTML=`<div id="me">${heroSvg(col,isChamp?'win':'happy')}</div><div class="card"><p class="res">${isChamp?'Anda JUARA!':'Kuiz tamat!'}</p><p style="margin:0;font-size:20px">${r?`Tempat ke-<b>${i+1}</b>: ${r.k} kali sampai ke puncak.`:'Terima kasih kerana bermain!'}</p></div>`;
       if(isChamp){$('me').firstElementChild.classList.add('jump');applause(4);confetti()}
     }
   }
@@ -297,17 +296,16 @@ else{
       <button class="ghost" id="bRe" style="margin-top:6px;min-height:40px;font-size:15px">Pulihkan soalan contoh</button></div>
       <div><label for="rd">Masa membaca soalan sebelum butang keluar: <span id="rdV">${cfg.read}</span> saat</label><input type="range" id="rd" min="0" max="15" value="${cfg.read}"></div>
       <div><label for="du">Masa menjawab: <span id="duV">${cfg.dur}</span> saat</label><input type="range" id="du" min="1" max="20" value="${cfg.dur}"></div>
-      <div><label for="sp">Langkah ke puncak: <span id="spV">${cfg.steps}</span></label><input type="range" id="sp" min="3" max="10" value="${cfg.steps}"></div>
       <button class="go" id="bStart">Buka bilik & papar QR</button>
       ${code?`<p class="muted" style="margin:0;font-size:14px">Kod bilik tetap: <b>${esc(code)}</b> (QR sama setiap kali). <button class="ghost" id="bNewCode" style="min-height:36px;padding:2px 12px;font-size:14px">Tukar kod</button></p>`:''}`;
-    for(const[k,v]of[['rd','rdV'],['du','duV'],['sp','spV']])$(k).oninput=e=>$(v).textContent=e.target.value;
+    for(const[k,v]of[['rd','rdV'],['du','duV']])$(k).oninput=e=>$(v).textContent=e.target.value;
     $('bRe').onclick=()=>{$('qs').value=SAMPLE};
     $('bStart').onclick=openRoom;
     if($('bNewCode'))$('bNewCode').onclick=()=>{ls.set('pb_room','');setup()};
   }
 
   async function openRoom(){
-    cfg={title:$('ti').value.trim()||'Kuiz',qs:$('qs').value,read:+$('rd').value,dur:+$('du').value,steps:+$('sp').value};
+    cfg={title:$('ti').value.trim()||'Kuiz',qs:$('qs').value,read:+$('rd').value,dur:+$('du').value,steps:1};
     ls.set('pb_cfg2',cfg);$('htitle').textContent=cfg.title;document.title=cfg.title;
     qs=parseQs(cfg.qs);
     if(!qs.length)return setup('Tiada soalan yang sah. Setiap baris perlukan soalan, jawapan betul dan sekurang-kurangnya satu jawapan salah.');
@@ -334,7 +332,7 @@ else{
     panel.innerHTML=`<h2>Imbas untuk masuk!</h2>${qrSvg(url)}
       <div class="big">Kod bilik: ${esc(room)}</div><div class="url">${esc(url)}</div>
       <div class="big" id="pc" style="font-size:26px"></div>
-      <p class="muted" style="margin:0;text-align:center">Setiap soalan: ${cfg.read} saat membaca, kemudian ${cfg.dur} saat menjawab. Semua yang betul dalam masa itu naik satu langkah. Siapa sampai puncak (${cfg.steps} langkah) dulu, dia juara!</p>
+      <p class="muted" style="margin:0;text-align:center">Setiap soalan: ${cfg.read} saat membaca, kemudian ${cfg.dur} saat menjawab. Semua yang jawab betul dalam masa itu terus mendaki ke puncak! Yang paling kerap sampai ke puncak menjadi juara.</p>
       <button class="go" id="bQ">Mula soalan pertama</button>`;
     lobbyCount();$('bQ').onclick=()=>ask(0);
   }
@@ -345,10 +343,10 @@ else{
     const N=cfg.steps,h=hash(id),r1=(h%1000)/1000,r2=((h>>10)%1000)/1000;
     if(s<=0){const ids=Object.keys(players).sort();const i=Math.max(0,ids.indexOf(id)),per=26,row=Math.floor(i/per),col=i%per;
       const w=Math.min(per,ids.length-row*per);return[500+(col-(w-1)/2)*30,590-row*20]}
-    if(s>=N)return[420+r1*150,92+r2*18];
+    if(s>=N){const u=r1*2-1;return[500+u*150,100+Math.abs(u)*95+r2*22]}
     const[x,y]=along(s/N);return[x+(r1-.5)*170,y+(r2-.5)*26];
   }
-  function placeAll(hopIds){
+  function placeAll(hopIds,order){
     const g=$('crowd'),have=new Set();
     const ids=Object.keys(players).sort((a,b)=>(stats[a]?.s||0)-(stats[b]?.s||0)); // higher drawn last
     for(const id of ids){
@@ -356,8 +354,11 @@ else{
       if(!el){el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','pl');el.dataset.id=id;
         el.innerHTML=`<g><g transform="translate(-14,-34) scale(.47)">${heroG(pcol(id))}</g></g>`;g.append(el)}
       else g.append(el);
-      const[x,y]=posFor(id,stats[id]?.s||0);el.style.transform=`translate(${x}px,${y}px)`;
-      if(hopIds&&hopIds.has(id)){el.classList.remove('hop');void el.getBBox();el.classList.add('hop')}
+      const[x,y]=posFor(id,stats[id]?.s||0);
+      if(hopIds&&hopIds.has(id)){const d=Math.min(1500,(order?.get(id)||0)*40);el.style.transition=`transform 2s cubic-bezier(.45,.05,.3,1) ${d}ms`;
+        setTimeout(()=>{if(stats[id]?.s)el.firstElementChild.classList.add('jump')},2000+d)}
+      else{el.style.transition='';el.firstElementChild.classList.remove('jump')}
+      el.style.transform=`translate(${x}px,${y}px)`;
     }
     g.querySelectorAll('.pl').forEach(el=>{if(!have.has(el.dataset.id))el.remove()});
   }
@@ -365,6 +366,7 @@ else{
   /* ----- question flow ----- */
   async function ask(i){
     qi=i;answers={};resetChamp();clearTimeout(timer);
+    for(const id in stats)stats[id].s=0;placeAll();
     const q=qs[i],ch=shuffle([q.right,...q.wrong]),ans=ch.indexOf(q.right);
     st={phase:'read',qi:i,ans};
     const common={qi:i,total:qs.length,q:q.q,ch,dur:cfg.dur,steps:cfg.steps,title:cfg.title};
@@ -408,36 +410,36 @@ else{
       if(ms<=lim&&(!goAt||!v.t||v.t-goAt<=lim+6000)){up.push({p:id,n:players[id].n,ms})}
     }
     up.sort((a,b)=>a.ms-b.ms);
-    const hop=new Set(),reached=[];
-    for(const u of up){const s=stats[u.p];s.k++;s.ms+=u.ms;if(s.s<N){s.s++;hop.add(u.p);if(s.s>=N)reached.push(u.p)}}
-    let champ=null;
-    if(reached.length){reached.sort((a,b)=>stats[a].ms-stats[b].ms);champ={p:reached[0],n:players[reached[0]].n}}
-    await db.ref(`rooms/${room}/state`).update({phase:'reveal',ans,champ});
-    placeAll(hop);
+    const hop=new Set(),order=new Map();
+    up.forEach((u,i)=>{const s=stats[u.p];s.k++;s.ms+=u.ms;s.s=N;hop.add(u.p);order.set(u.p,i)});
+    const fast=up[0]?{p:up[0].p,n:up[0].n,ms:up[0].ms}:null;
+    await db.ref(`rooms/${room}/state`).update({phase:'reveal',ans,fast});
+    placeAll(hop,order);
     panel.querySelectorAll('.opt').forEach((o,k)=>o.classList.add(k===ans?'right':'dim'));
     $('phase').remove();panel.querySelector('.bar').remove();
     const last=qi>=qs.length-1;
-    const lead=Object.keys(players).sort((a,b)=>(stats[b]?.s||0)-(stats[a]?.s||0)||(stats[a]?.ms||0)-(stats[b]?.ms||0)).slice(0,5);
-    panel.insertAdjacentHTML('beforeend',`<div class="big" style="font-size:26px;text-align:left">${up.length} orang naik satu langkah!</div>
+    const lead=Object.keys(players).sort((a,b)=>(stats[b]?.k||0)-(stats[a]?.k||0)||(stats[a]?.ms||0)-(stats[b]?.ms||0)).slice(0,5);
+    panel.insertAdjacentHTML('beforeend',`<div class="big" style="font-size:26px;text-align:left">${up.length} orang terus ke puncak!</div>
       ${up.length?`<div><b>Paling pantas:</b><ol class="list">${up.slice(0,3).map(r=>`<li>${heroSvg(pcol(r.p))}<span>${esc(r.n)}</span><em>${secs(r.ms)}</em></li>`).join('')}</ol></div>`:''}
-      <div><b>Paling hampir ke puncak:</b><ol class="list">${lead.map(id=>`<li>${heroSvg(pcol(id))}<span>${esc(players[id].n)}</span><em>${stats[id]?.s||0} / ${N}</em></li>`).join('')}</ol></div>
-      <div class="row"><button class="ghost" id="bFin">Tamat & keputusan</button>${last||champ?'':'<button class="go" id="bNext">Soalan seterusnya</button>'}</div>`);
+      <div><b>Markah terkumpul:</b><ol class="list">${lead.map(id=>`<li>${heroSvg(pcol(id))}<span>${esc(players[id].n)}</span><em>${stats[id]?.k||0} kali ke puncak</em></li>`).join('')}</ol></div>
+      <div class="row"><button class="ghost" id="bFin">Tamat & keputusan</button>${last?'':'<button class="go" id="bNext">Soalan seterusnya</button>'}</div>`);
     $('bFin').onclick=finish;if($('bNext'))$('bNext').onclick=()=>ask(qi+1);
-    if(champ){setTimeout(()=>celebrate(champ.p,`Juara: ${players[champ.p].n}`,`sampai ke puncak dahulu!`),1100)}
-    else if(up.length)tone([523,659,784]);else{showBanner('Tiada yang naik','cuba soalan seterusnya!');tone([330,247])}
+    if(up.length){tone([523,659,784]);setTimeout(()=>{$('flag').setAttribute('fill','#e63946');showBanner(`Paling pantas: ${fast.n}`,`${secs(fast.ms)} · ${up.length} orang sampai ke puncak`);applause(3);confetti()},2100)}
+    else{showBanner('Tiada yang sampai ke puncak','cuba soalan seterusnya!');tone([330,247])}
   }
 
   function finish(){
     clearTimeout(timer);if(ansRef)ansRef.off();
-    const board=Object.keys(players).map(id=>({p:id,n:players[id].n,s:stats[id]?.s||0,k:stats[id]?.k||0,ms:stats[id]?.ms||0})).sort((a,b)=>b.s-a.s||b.k-a.k||a.ms-b.ms);
-    const champ=board[0]&&board[0].s>0?{p:board[0].p,n:board[0].n}:null;
+    const board=Object.keys(players).map(id=>({p:id,n:players[id].n,s:stats[id]?.s||0,k:stats[id]?.k||0,ms:stats[id]?.ms||0})).sort((a,b)=>b.k-a.k||a.ms-b.ms);
+    for(const id in stats)stats[id].s=0;placeAll();
+    const champ=board[0]&&board[0].k>0?{p:board[0].p,n:board[0].n}:null;
     db.ref(`rooms/${room}/state`).set({phase:'end',steps:cfg.steps,champ,board:board.slice(0,300).map(({p,n,s,k})=>({p,n,s,k}))});
     st={phase:'end'};
     panel.innerHTML=`<h2>Keputusan akhir</h2>
-      <ol class="list">${board.slice(0,10).map((r,i)=>`<li>${heroSvg(pcol(r.p))}<span>${i+1}. ${esc(r.n)}</span><em>${r.s} langkah · ${r.k} betul</em></li>`).join('')}</ol>
+      <ol class="list">${board.slice(0,10).map((r,i)=>`<li>${heroSvg(pcol(r.p))}<span>${i+1}. ${esc(r.n)}</span><em>${r.k} kali ke puncak</em></li>`).join('')}</ol>
       <button class="go" id="bAgain">Kuiz baharu</button>`;
     $('bAgain').onclick=()=>location.reload();
-    if(champ)celebrate(champ.p,`Juara: ${champ.n}`,`${board[0].s} langkah · ${board[0].k} jawapan betul`,6);
+    if(champ)celebrate(champ.p,`Juara: ${champ.n}`,`${board[0].k} kali sampai ke puncak`,6);
   }
 
   /* ----- celebration ----- */
