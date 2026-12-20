@@ -275,7 +275,7 @@ else{
   const TS=firebase.database.ServerValue.TIMESTAMP;
   const panel=$('panel');
   let room=null,qs=[],qi=-1,players={},stats={},st=null,ansRef=null,answers={},timer=null;
-  let cfg=Object.assign({title:'Kuiz Penerangan Konsep',qs:SAMPLE,dur:2,read:5,steps:5},ls.get('pb_cfg2',{}));
+  let cfg=Object.assign({title:'Kuiz Penerangan Konsep',qs:SAMPLE,dur:5,read:5,steps:1},ls.get('pb_cfg2',{}));
   $('htitle').textContent=cfg.title;document.title=cfg.title;
 
   const TR=[[500,560],[380,520],[560,470],[420,410],[540,350],[450,290],[530,230],[470,170],[520,115],[505,84]];
